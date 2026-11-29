@@ -1,3 +1,4 @@
+
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { Prisma } from '../../../libs/prisma/generated/client';
 import { PrismaService } from '../../../libs/prisma/prisma.service';
@@ -36,10 +37,7 @@ export class WalletService {
         orderId: true,
         createdAt: true,
       },
-      orderBy: [
-        { createdAt: 'desc' },
-        { id: 'desc' },
-      ],
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
     });
   }
 
@@ -52,7 +50,11 @@ export class WalletService {
       throw new BadRequestException('Amount is too large');
     }
 
-    const decimalAmount = new Prisma.Decimal(amount);
+    const decimalAmount = new Prisma.Decimal(String(amount));
+
+    if (decimalAmount.decimalPlaces() > 2) {
+      throw new BadRequestException('Amount can have at most 2 decimal places');
+    }
 
     return this.prisma.$transaction(async (tx) => {
       const wallet = await tx.wallet.upsert({
@@ -87,11 +89,11 @@ export class WalletService {
       );
     }
 
-    if (Number(amount.toFixed(2)) !== amount) {
+    const decimalAmount = new Prisma.Decimal(String(amount));
+
+    if (decimalAmount.decimalPlaces() > 2) {
       throw new BadRequestException('Amount can have at most 2 decimal places');
     }
-
-    const decimalAmount = new Prisma.Decimal(amount);
 
     return this.prisma.$transaction(async (tx) => {
       const wallet = await tx.wallet.findUnique({

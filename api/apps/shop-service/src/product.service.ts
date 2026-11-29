@@ -1,9 +1,11 @@
+
 import {
   BadRequestException,
   ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { Prisma } from '../../../libs/prisma/generated/client';
 import { PrismaService } from '../../../libs/prisma/prisma.service';
 
 @Injectable()
@@ -20,8 +22,8 @@ export class ProductService {
       stock?: number;
     },
   ) {
-    if (data.price < 0) {
-      throw new BadRequestException('Price cannot be negative');
+    if (!Number.isFinite(data.price) || data.price < 0) {
+      throw new BadRequestException('Invalid product price');
     }
 
     if (data.stock !== undefined && data.stock < 0) {
@@ -45,7 +47,7 @@ export class ProductService {
         shopId: data.shopId,
         name: data.name,
         category: data.category,
-        price: data.price,
+        price: new Prisma.Decimal(String(data.price)),
         stock: data.stock,
       },
     });
@@ -76,16 +78,16 @@ export class ProductService {
       ...(category ? { category } : {}),
       ...(searchTerm
         ? {
-            OR: [
-              { name: { contains: searchTerm, mode: 'insensitive' as const } },
-              {
-                category: {
-                  contains: searchTerm,
-                  mode: 'insensitive' as const,
-                },
+          OR: [
+            { name: { contains: searchTerm, mode: 'insensitive' as const } },
+            {
+              category: {
+                contains: searchTerm,
+                mode: 'insensitive' as const,
               },
-            ],
-          }
+            },
+          ],
+        }
         : {}),
     };
 
@@ -144,8 +146,11 @@ export class ProductService {
       imageData?: string | null;
     },
   ) {
-    if (data.price !== undefined && data.price < 0) {
-      throw new BadRequestException('Price cannot be negative');
+    if (
+      data.price !== undefined &&
+      (!Number.isFinite(data.price) || data.price < 0)
+    ) {
+      throw new BadRequestException('Invalid product price');
     }
 
     if (data.stock !== undefined && data.stock < 0) {
@@ -169,7 +174,12 @@ export class ProductService {
 
     return this.prisma.product.update({
       where: { id },
-      data,
+      data: {
+        ...data,
+        ...(data.price !== undefined
+          ? { price: new Prisma.Decimal(String(data.price)) }
+          : {}),
+      },
     });
   }
 
