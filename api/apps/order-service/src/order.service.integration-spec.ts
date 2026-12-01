@@ -181,6 +181,47 @@ describe('OrderService integration', () => {
         expect(orders).toHaveLength(0);
     });
 
+    it('rolls back wallet deduction when stock becomes insufficient during order creation', async () => {
+        global.fetch = (async () => {
+            await prisma.product.update({
+                where: { id: productId },
+                data: { stock: 0 },
+            });
+
+            return {
+                ok: true,
+                json: async () => ({
+                    code: 'Ok',
+                    routes: [{ distance: 2000 }],
+                }),
+            } as unknown as Response;
+        }) as typeof fetch;
+
+        await expect(
+            service.create({
+                buyerId,
+                shopId,
+                items: [{ productId, quantity: 2 }],
+                deliveryLat: 13.71,
+                deliveryLng: 100.51,
+            }),
+        ).rejects.toThrow(BadRequestException);
+
+        const wallet = await prisma.wallet.findUniqueOrThrow({
+            where: { id: buyerWalletId },
+        });
+        const product = await prisma.product.findUniqueOrThrow({
+            where: { id: productId },
+        });
+        const orders = await prisma.order.findMany();
+        const transactions = await prisma.transaction.findMany();
+
+        expect(wallet.balance.toString()).toBe('500');
+        expect(product.stock).toBe(0);
+        expect(orders).toHaveLength(0);
+        expect(transactions).toHaveLength(0);
+    });
+
     it('refunds the buyer and restores stock when the seller rejects an order', async () => {
         const order = await service.create({
             buyerId,

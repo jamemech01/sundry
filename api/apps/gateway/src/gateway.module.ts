@@ -1,9 +1,11 @@
 import { Module } from '@nestjs/common';
+import { APP_FILTER } from '@nestjs/core';
 import { ClientsModule, Transport } from '@nestjs/microservices';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
 import { PrismaModule } from '../../../libs/prisma/prisma.module';
+import { RpcToHttpExceptionFilter } from '../../../libs/common/filters/rpc-to-http-exception.filter';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
 import { JwtStrategy } from './jwt.strategy';
@@ -75,6 +77,13 @@ import { WalletProxyController } from './wallet.proxy.controller';
     OrderProxyController,
     WalletProxyController,
   ],
-  providers: [AuthService, JwtStrategy],
+  providers: [
+    AuthService,
+    JwtStrategy,
+    {
+      provide: APP_FILTER,
+      useClass: RpcToHttpExceptionFilter,
+    },
+  ],
 })
-export class GatewayModule { }
+export class GatewayModule {}
