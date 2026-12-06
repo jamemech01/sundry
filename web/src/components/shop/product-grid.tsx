@@ -1,3 +1,4 @@
+
 import ProductCard, { type Product } from "./product-card";
 
 type ProductGridProps = {
@@ -47,15 +48,6 @@ export default function ProductGrid({
   onAddToCart,
   onChangeQuantity,
 }: ProductGridProps) {
-  const searchTerm = search.trim().toLocaleLowerCase();
-  const visibleProducts = searchTerm
-    ? products.filter(
-        (product) =>
-          product.name.toLocaleLowerCase().includes(searchTerm) ||
-          product.category.toLocaleLowerCase().includes(searchTerm),
-      )
-    : products;
-
   if (loading && products.length === 0) {
     return (
       <section
@@ -164,11 +156,10 @@ export default function ProductGrid({
                       .closest("details")
                       ?.removeAttribute("open");
                   }}
-                  className={`w-full rounded-lg px-3 py-2 text-left text-sm transition hover:bg-gray-50 ${
-                    selectedCategory === ""
+                  className={`w-full rounded-lg px-3 py-2 text-left text-sm transition hover:bg-gray-50 ${selectedCategory === ""
                       ? "font-semibold text-blue-700"
                       : "text-gray-700"
-                  }`}
+                    }`}
                 >
                   All categories
                 </button>
@@ -182,11 +173,10 @@ export default function ProductGrid({
                         .closest("details")
                         ?.removeAttribute("open");
                     }}
-                    className={`w-full rounded-lg px-3 py-2 text-left text-sm transition hover:bg-gray-50 ${
-                      selectedCategory === category
+                    className={`w-full rounded-lg px-3 py-2 text-left text-sm transition hover:bg-gray-50 ${selectedCategory === category
                         ? "font-semibold text-blue-700"
                         : "text-gray-700"
-                    }`}
+                      }`}
                   >
                     {category}
                   </button>
@@ -197,7 +187,7 @@ export default function ProductGrid({
         </details>
       </div>
 
-      {visibleProducts.length === 0 ? (
+      {products.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-gray-300 bg-white px-5 py-16 text-center">
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 text-blue-600">
             <svg
@@ -237,11 +227,10 @@ export default function ProductGrid({
         </div>
       ) : (
         <div
-          className={`grid grid-cols-2 gap-3 sm:gap-5 ${
-            loading ? "opacity-60" : ""
-          }`}
+          className={`grid grid-cols-2 gap-3 sm:gap-5 ${loading ? "opacity-60" : ""
+            }`}
         >
-          {visibleProducts.map((product) => {
+          {products.map((product) => {
             const cartItem = cart.find((item) => item.productId === product.id);
             return (
               <ProductCard

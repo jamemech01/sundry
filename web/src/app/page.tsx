@@ -713,9 +713,9 @@ function HomeContent() {
                   {itemsSubtotal === null
                     ? "—"
                     : `฿${itemsSubtotal.toLocaleString("en-US", {
-                        minimumFractionDigits: 2,
-                        maximumFractionDigits: 2,
-                      })}`}
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2,
+                    })}`}
                 </span>
               </div>
               <div className="flex items-center justify-between gap-3 text-sm">
@@ -744,12 +744,12 @@ function HomeContent() {
                   {itemsSubtotal === null || currentDeliveryFee === null
                     ? "—"
                     : `฿${(itemsSubtotal + currentDeliveryFee).toLocaleString(
-                        "en-US",
-                        {
-                          minimumFractionDigits: 2,
-                          maximumFractionDigits: 2,
-                        },
-                      )}`}
+                      "en-US",
+                      {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2,
+                      },
+                    )}`}
                 </span>
               </div>
 
