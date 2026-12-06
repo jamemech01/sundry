@@ -23,11 +23,13 @@ import {
     Prisma,
 } from '../../../libs/prisma/generated/client';
 import { PrismaService } from '../../../libs/prisma/prisma.service';
+import { DeliveryFeeService } from './delivery-fee.service';
 import { OrderService } from './order.service';
 
 describe('OrderService integration', () => {
     let prisma: PrismaService;
     let service: OrderService;
+    let deliveryFeeService: DeliveryFeeService;
     let sellerId: number;
     let buyerId: number;
     let shopId: number;
@@ -40,7 +42,9 @@ describe('OrderService integration', () => {
     beforeAll(async () => {
         prisma = new PrismaService();
         await prisma.$connect();
-        service = new OrderService(prisma);
+
+        deliveryFeeService = new DeliveryFeeService(prisma);
+        service = new OrderService(prisma, deliveryFeeService);
     });
 
     beforeEach(async () => {

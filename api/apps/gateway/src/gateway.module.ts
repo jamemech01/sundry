@@ -1,6 +1,6 @@
-import { Module } from '@nestjs/common';
+import { Inject, Module, OnApplicationBootstrap } from '@nestjs/common';
 import { APP_FILTER } from '@nestjs/core';
-import { ClientsModule, Transport } from '@nestjs/microservices';
+import { ClientProxy, ClientsModule, Transport } from '@nestjs/microservices';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
@@ -13,6 +13,25 @@ import { OrderProxyController } from './order.proxy.controller';
 import { ProductProxyController } from './product.proxy.controller';
 import { ShopProxyController } from './shop.proxy.controller';
 import { WalletProxyController } from './wallet.proxy.controller';
+
+class GatewayTcpConnection implements OnApplicationBootstrap {
+  constructor(
+    @Inject('SHOP_SERVICE')
+    private readonly shopClient: ClientProxy,
+    @Inject('ORDER_SERVICE')
+    private readonly orderClient: ClientProxy,
+    @Inject('WALLET_SERVICE')
+    private readonly walletClient: ClientProxy,
+  ) { }
+
+  async onApplicationBootstrap() {
+    await Promise.all([
+      this.shopClient.connect(),
+      this.orderClient.connect(),
+      this.walletClient.connect(),
+    ]);
+  }
+}
 
 @Module({
   imports: [
@@ -80,10 +99,11 @@ import { WalletProxyController } from './wallet.proxy.controller';
   providers: [
     AuthService,
     JwtStrategy,
+    GatewayTcpConnection,
     {
       provide: APP_FILTER,
       useClass: RpcToHttpExceptionFilter,
     },
   ],
 })
-export class GatewayModule {}
+export class GatewayModule { }

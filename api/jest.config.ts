@@ -1,3 +1,4 @@
+
 import type { Config } from 'jest';
 import { pathsToModuleNameMapper } from 'ts-jest';
 import ts from 'typescript';
@@ -27,9 +28,14 @@ const config: Config = {
     prefix: '<rootDir>/',
   }),
   collectCoverageFrom: [
-    'src/**/*.(t|j)s',
-    'libs/**/*.(t|j)s',
-    'apps/**/*.(t|j)s',
+    'apps/**/*.{ts,js}',
+    'libs/**/*.{ts,js}',
+    '!**/*.spec.ts',
+    '!**/*.integration-spec.ts',
+    '!**/*.e2e-spec.ts',
+    '!**/main.ts',
+    '!**/*.module.ts',
+    '!libs/prisma/generated/**',
   ],
   coverageDirectory: './coverage',
   testEnvironment: 'node',

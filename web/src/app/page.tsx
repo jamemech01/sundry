@@ -1,3 +1,4 @@
+
 "use client";
 
 import dynamic from "next/dynamic";
@@ -217,6 +218,7 @@ function HomeContent() {
     deliveryFeeKey !== "" &&
     currentDeliveryFee === null &&
     !currentDeliveryFeeError;
+
   /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
     if (
@@ -849,12 +851,27 @@ function HomeContent() {
               className={`pointer-events-none absolute left-3 z-[500] flex max-w-[calc(100%-24px)] flex-col items-start gap-2 sm:left-5 ${authStatus === "logged-in" ? "top-[max(132px,calc(env(safe-area-inset-top)+122px))] sm:top-32" : "top-[max(76px,calc(env(safe-area-inset-top)+64px))] sm:top-24"}`}
             >
               {loading && (
-                <p
-                  className={`flex items-center gap-2 rounded-full px-3.5 py-2 text-xs font-medium text-gray-700 ${PANEL}`}
+                <div
+                  role="status"
+                  aria-live="polite"
+                  className={`flex w-full max-w-sm items-center gap-3 rounded-2xl border border-blue-200 bg-white p-4 shadow-xl shadow-blue-900/10 sm:p-5 ${PANEL}`}
                 >
-                  <span className="h-2 w-2 animate-pulse rounded-full bg-blue-600" />
-                  Loading shops…
-                </p>
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+                    <span className="h-6 w-6 animate-spin rounded-full border-[3px] border-blue-100 border-t-blue-600" />
+                  </span>
+
+                  <div className="min-w-0">
+                    <p className="text-base font-bold leading-6 text-gray-900 sm:text-lg">
+                      Waking up server
+                    </p>
+                    <p className="mt-0.5 text-sm leading-5 text-gray-600">
+                      The server is starting. Shops will appear shortly.
+                    </p>
+                    <p className="mt-1.5 text-sm font-semibold text-blue-700">
+                      Usually takes about 30 seconds
+                    </p>
+                  </div>
+                </div>
               )}
 
               {error && (

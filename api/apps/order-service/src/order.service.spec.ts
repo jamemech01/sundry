@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import { OrderStatus } from '../../../libs/prisma/generated/client';
 import { PrismaService } from '../../../libs/prisma/prisma.service';
+import { DeliveryFeeService } from './delivery-fee.service';
 import { OrderService } from './order.service';
 
 describe('OrderService', () => {
@@ -23,7 +24,15 @@ describe('OrderService', () => {
         $transaction: jest.fn(),
     };
 
-    const service = new OrderService(prisma as unknown as PrismaService);
+    const deliveryFeeService = {
+        previewDeliveryFee: jest.fn(),
+        calculate: jest.fn(),
+    };
+
+    const service = new OrderService(
+        prisma as unknown as PrismaService,
+        deliveryFeeService as unknown as DeliveryFeeService,
+    );
 
     beforeEach(() => jest.clearAllMocks());
 
@@ -48,39 +57,20 @@ describe('OrderService', () => {
         expect(prisma.shop.findUnique).not.toHaveBeenCalled();
     });
 
-    it('rejects delivery fee previews for unknown shops', async () => {
-        prisma.shop.findUnique.mockResolvedValue(null);
+    it('delegates delivery fee previews to DeliveryFeeService', async () => {
+        const data = {
+            shopId: 1,
+            deliveryLat: 13.7,
+            deliveryLng: 100.5,
+        };
+        const result = { deliveryFee: { toNumber: () => 25 } };
 
-        await expect(
-            service.previewDeliveryFee({
-                shopId: 1,
-                deliveryLat: 13.7,
-                deliveryLng: 100.5,
-            }),
-        ).rejects.toThrow(NotFoundException);
-    });
+        deliveryFeeService.previewDeliveryFee.mockResolvedValue(result);
 
-    it('returns the fee calculated from the shop delivery route', async () => {
-        prisma.shop.findUnique.mockResolvedValue({ lat: 13.7, lng: 100.5 });
-        const fetchMock = jest.spyOn(globalThis, 'fetch').mockResolvedValue({
-            ok: true,
-            json: async () => ({
-                code: 'Ok',
-                routes: [{ distance: 3500 }],
-            }),
-        } as Response);
+        await expect(service.previewDeliveryFee(data)).resolves.toEqual(result);
 
-        try {
-            const result = await service.previewDeliveryFee({
-                shopId: 1,
-                deliveryLat: 13.8,
-                deliveryLng: 100.6,
-            });
-
-            expect(result.deliveryFee.toNumber()).toBe(25);
-        } finally {
-            fetchMock.mockRestore();
-        }
+        expect(deliveryFeeService.previewDeliveryFee).toHaveBeenCalledWith(data);
+        expect(prisma.shop.findUnique).not.toHaveBeenCalled();
     });
 
     it('rejects quantities less than or equal to zero', async () => {
