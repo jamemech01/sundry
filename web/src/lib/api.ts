@@ -17,6 +17,13 @@ function isRetryableStatus(status: number): boolean {
   return status === 429 || status === 502 || status === 503 || status === 504;
 }
 
+// Render ignores wake-ups from the Vercel proxy, so call it from the browser
+const BACKEND_URL = "https://sundry-api-s084.onrender.com";
+
+function wakeBackend() {
+  fetch(BACKEND_URL, { mode: "no-cors", cache: "no-store" }).catch(() => {});
+}
+
 export async function apiFetch<T>(
   path: string,
   options: RequestInit = {},
@@ -58,6 +65,7 @@ export async function apiFetch<T>(
       isRetryableStatus(response.status) &&
       attempt < RETRY_DELAYS.length
     ) {
+      wakeBackend();
       await new Promise((resolve) =>
         setTimeout(resolve, RETRY_DELAYS[attempt]),
       );
