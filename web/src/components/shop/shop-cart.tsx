@@ -116,7 +116,7 @@ export default function ShopCart({
                                             <button
                                                 type="button"
                                                 aria-label={`Decrease ${product.name} quantity`}
-                                                disabled={busy || authLoading}
+                                                disabled={busy}
                                                 onClick={() =>
                                                     onQuantityChange(
                                                         product.id,
@@ -135,7 +135,6 @@ export default function ShopCart({
                                                 aria-label={`Increase ${product.name} quantity`}
                                                 disabled={
                                                     busy ||
-                                                    authLoading ||
                                                     item.quantity >= product.stock
                                                 }
                                                 onClick={() =>
@@ -217,6 +216,7 @@ export default function ShopCart({
                                 disabled={
                                     busy ||
                                     authLoading ||
+                                    (currentUserId !== null && walletBalance === null) ||
                                     !hasDeliveryLocation ||
                                     deliveryFeeLoading ||
                                     deliveryFee === null ||

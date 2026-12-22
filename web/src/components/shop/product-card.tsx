@@ -202,7 +202,7 @@ export default function ProductCard({
                 type="button"
                 aria-label={`Decrease ${product.name} quantity`}
                 title="Decrease quantity"
-                disabled={authLoading || busy || quantity === 0}
+                disabled={busy || quantity === 0}
                 onClick={() => onChangeQuantity(product, quantity - 1)}
                 className="flex h-9 w-9 items-center justify-center rounded-lg text-gray-500 transition hover:bg-gray-100 hover:text-gray-900 disabled:cursor-not-allowed disabled:opacity-40"
               >
@@ -232,7 +232,6 @@ export default function ProductCard({
                 title="Increase quantity"
                 disabled={
                   product.stock < 1 ||
-                  authLoading ||
                   busy ||
                   quantity >= product.stock
                 }

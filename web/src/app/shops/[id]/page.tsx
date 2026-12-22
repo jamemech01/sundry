@@ -793,14 +793,7 @@ function ShopDetailContent() {
   }
 
   function addToCart(product: Product) {
-    if (authStatus === "loading" || cartRestored === false) return;
-
-    if (authStatus !== "logged-in") {
-      router.push(
-        `/login?redirect=${encodeURIComponent(`/shops/${params.id}`)}`,
-      );
-      return;
-    }
+    if (cartRestored === false) return;
 
     if (isOwner || product.stock < 1) return;
 
@@ -1432,7 +1425,7 @@ function ShopDetailContent() {
                 if (!shop) return;
                 router.push(`/shops/${shop.id}/cart`);
               }}
-              disabled={authLoading || loading}
+              disabled={loading}
               className="flex h-12 w-full items-center justify-center rounded-xl bg-blue-600 px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50"
             >
               Continue to cart

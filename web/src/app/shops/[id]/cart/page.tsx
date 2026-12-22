@@ -508,10 +508,13 @@ function CartPageContent() {
             setError("Some products no longer have enough stock.");
             return;
         }
+        if (walletBalance === null) {
+            setError("Unable to verify wallet balance. Please try again.");
+            return;
+        }
         if (
-            walletBalance !== null &&
             subtotalCents + Math.round(deliveryFee * 100) >
-                Math.round(walletBalance * 100)
+            Math.round(walletBalance * 100)
         ) {
             return;
         }
