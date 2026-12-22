@@ -25,6 +25,7 @@ type Transaction = {
   amount: number | string;
   orderId: number | null;
   createdAt: string;
+  direction?: "in" | "out";
 };
 
 function formatBalance(balance: number | string) {
@@ -48,7 +49,7 @@ function getTransactionLabel(transaction: Transaction) {
   if (transaction.type === "topup") return "Top up";
   if (transaction.type === "refund") return "Refund";
   if (transaction.type === "withdrawal") return "Withdrawal";
-  return "Order payment";
+  return transaction.direction === "in" ? "Order income" : "Order payment";
 }
 
 function isMoneyIn(type: Transaction["type"]) {
@@ -343,7 +344,9 @@ export default function WalletPage() {
               ) : (
                 <ul className="divide-y divide-gray-100 px-5 sm:px-6">
                   {transactions.map((transaction) => {
-                    const moneyIn = isMoneyIn(transaction.type);
+                    const moneyIn = transaction.direction
+                      ? transaction.direction === "in"
+                      : isMoneyIn(transaction.type);
 
                     return (
                       <li

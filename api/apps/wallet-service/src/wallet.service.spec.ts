@@ -128,3 +128,12 @@ describe('WalletService', () => {
         expect(tx.transaction.create).not.toHaveBeenCalled();
     });
 });
+
+it.each([[99, 'in'], [10, 'out']])('sale from buyer %s is money %s', async (buyerId, direction) => {
+  const history = new WalletService({
+    wallet: { findUnique: jest.fn().mockResolvedValue({ id: 1 }) },
+    transaction: { findMany: jest.fn().mockResolvedValue([{ type: 'sale', order: { buyerId } }]) },
+  } as unknown as PrismaService);
+
+  await expect(history.getTransactions(10)).resolves.toEqual([{ type: 'sale', direction }]);
+});

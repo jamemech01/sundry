@@ -25,7 +25,7 @@ export class WalletService {
       return [];
     }
 
-    return this.prisma.transaction.findMany({
+    const transactions = await this.prisma.transaction.findMany({
       where: {
         walletId: wallet.id,
       },
@@ -35,10 +35,20 @@ export class WalletService {
         status: true,
         amount: true,
         orderId: true,
-        createdAt: true,
+        createdAt: true, order: { select: { buyerId: true } },
       },
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
     });
+
+    // 'sale' is money out for the buyer and money in for the seller
+    return transactions.map(({ order, ...t }) => ({
+      ...t,
+      direction:
+        t.type === 'topup' || t.type === 'refund' ||
+        (t.type === 'sale' && order?.buyerId !== userId)
+          ? 'in'
+          : 'out',
+    }));
   }
 
   async topup(userId: number, amount: number) {
