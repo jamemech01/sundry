@@ -8,10 +8,13 @@ const RETRY_DELAYS = [
   10000,
   10000,
   10000,
+  10000,
+  10000,
+  10000,
 ];
 
 function isRetryableStatus(status: number): boolean {
-  return status === 502 || status === 503 || status === 504;
+  return status === 429 || status === 502 || status === 503 || status === 504;
 }
 
 export async function apiFetch<T>(
