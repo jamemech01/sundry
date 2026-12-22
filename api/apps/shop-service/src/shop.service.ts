@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   ForbiddenException,
   Injectable,
   NotFoundException,
@@ -92,6 +93,14 @@ export class ShopService {
 
     if (shop.userId !== userId) {
       throw new ForbiddenException('You do not own this shop');
+    }
+
+    const openOrders = await this.prisma.order.count({
+      where: { shopId: id, status: { in: ['pending', 'accepted', 'delivered'] } },
+    });
+
+    if (openOrders > 0) {
+      throw new BadRequestException('Cannot delete a shop with unfinished orders');
     }
 
     return this.prisma.shop.delete({

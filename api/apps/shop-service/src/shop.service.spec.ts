@@ -46,3 +46,14 @@ describe('ShopService', () => {
         await expect(service.findOne(1)).rejects.toThrow(NotFoundException);
     });
 });
+
+it('blocks deleting a shop with unfinished orders', async () => {
+  const remove = jest.fn();
+  const shops = new ShopService({
+    shop: { findUnique: jest.fn().mockResolvedValue({ id: 1, userId: 10 }), delete: remove },
+    order: { count: jest.fn().mockResolvedValue(1) },
+  } as unknown as PrismaService);
+
+  await expect(shops.remove(1, 10)).rejects.toThrow('unfinished orders');
+  expect(remove).not.toHaveBeenCalled();
+});
